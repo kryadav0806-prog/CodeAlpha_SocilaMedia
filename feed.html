@@ -1,0 +1,215 @@
+{% extends 'base.html' %}
+
+{% block title %}Feed | SocialHub{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="hero-card mb-4 p-4 rounded-4 text-white">
+            <h1 class="h3 mb-1">Welcome to SocialHub</h1>
+            <p class="mb-0 opacity-75">Share moments, follow friends, and join the conversation.</p>
+        </div>
+
+        {% if user.is_authenticated and post_form %}
+        <div class="card shadow-sm border-0 rounded-4 mb-4 create-post-card">
+            <div class="card-body p-4">
+                <div class="d-flex align-items-center mb-3">
+                    <div class="avatar-circle me-3">
+                        {% if user.profile.avatar %}
+                        <img src="{{ user.profile.avatar.url }}" alt="{{ user.username }}">
+                        {% else %}
+                        <span>{{ user.username|first|upper }}</span>
+                        {% endif %}
+                    </div>
+                    <strong>@{{ user.username }}</strong>
+                </div>
+                <form action="{% url 'create_post' %}" method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    {{ post_form.content }}
+                    <div class="d-flex justify-content-between align-items-center mt-3">
+                        <label class="btn btn-sm btn-outline-secondary mb-0">
+                            <i class="bi bi-image me-1"></i>Photo
+                            {{ post_form.image }}
+                        </label>
+                        <button type="submit" class="btn btn-primary px-4">
+                            <i class="bi bi-send me-1"></i>Post
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        {% elif not user.is_authenticated %}
+        <div class="card shadow-sm border-0 rounded-4 mb-4 text-center p-4">
+            <p class="mb-3">Join SocialHub to post, like, comment, and follow others.</p>
+            <a href="{% url 'register' %}" class="btn btn-primary me-2">Create Account</a>
+            <a href="{% url 'login' %}" class="btn btn-outline-primary">Login</a>
+        </div>
+        {% endif %}
+
+        {% if show_discover %}
+        <div class="alert alert-info border-0 rounded-4 mb-4">
+            <i class="bi bi-compass me-2"></i>
+            <strong>Discover feed</strong> — Follow people from the sidebar to personalize your feed.
+            Until then, you can browse posts from everyone in the community.
+        </div>
+        {% endif %}
+
+        {% for post in posts %}
+        <article class="card shadow-sm border-0 rounded-4 mb-4 post-card">
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <div class="d-flex align-items-center">
+                        <a href="{% url 'profile' post.author.username %}" class="avatar-circle me-3 text-decoration-none">
+                            {% if post.author.profile.avatar %}
+                            <img src="{{ post.author.profile.avatar.url }}" alt="{{ post.author.username }}">
+                            {% else %}
+                            <span>{{ post.author.username|first|upper }}</span>
+                            {% endif %}
+                        </a>
+                        <div>
+                            <a href="{% url 'profile' post.author.username %}" class="fw-semibold text-dark text-decoration-none">
+                                @{{ post.author.username }}
+                            </a>
+                            <div class="text-muted small">{{ post.created_at|timesince }} ago</div>
+                        </div>
+                    </div>
+                    {% if user == post.author %}
+                    <form action="{% url 'delete_post' post.id %}" method="post" onsubmit="return confirm('Delete this post?');">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-sm btn-link text-danger p-0">
+                            <i class="bi bi-trash"></i>
+                        </button>
+                    </form>
+                    {% endif %}
+                </div>
+
+                <p class="post-content mb-3">{{ post.content|linebreaksbr }}</p>
+
+                {% if post.image %}
+                <img src="{{ post.image.url }}" class="img-fluid rounded-3 mb-3 post-image" alt="Post image">
+                {% endif %}
+
+                <div class="d-flex gap-3 text-muted small mb-3 stats-row">
+                    <span><i class="bi bi-heart-fill text-danger me-1"></i>{{ post.like_count }} likes</span>
+                    <span><i class="bi bi-chat-dots me-1"></i>{{ post.comment_count }} comments</span>
+                    <span><i class="bi bi-share me-1"></i>{{ post.share_count }} shares</span>
+                </div>
+
+                {% if user.is_authenticated %}
+                <div class="action-bar d-flex border-top border-bottom py-2 mb-3">
+                    <form action="{% url 'toggle_like' post.id %}" method="post" class="flex-fill">
+                        {% csrf_token %}
+                        <input type="hidden" name="next" value="feed">
+                        <button type="submit" class="btn btn-action w-100 {% if post.user_has_liked %}liked{% endif %}">
+                            <i class="bi bi-heart{% if post.user_has_liked %}-fill{% endif %} me-1"></i>Like
+                        </button>
+                    </form>
+                    <button type="button" class="btn btn-action flex-fill comment-toggle" data-target="comments-{{ post.id }}">
+                        <i class="bi bi-chat me-1"></i>Comment
+                    </button>
+                    <form action="{% url 'toggle_share' post.id %}" method="post" class="flex-fill">
+                        {% csrf_token %}
+                        <input type="hidden" name="next" value="feed">
+                        <button type="submit" class="btn btn-action w-100 {% if post.user_has_shared %}shared{% endif %}">
+                            <i class="bi bi-share{% if post.user_has_shared %}-fill{% endif %} me-1"></i>Share
+                        </button>
+                    </form>
+                </div>
+
+                <div id="comments-{{ post.id }}" class="comments-section">
+                    {% for comment in post.comments.all %}
+                    <div class="d-flex mb-2">
+                        <div class="avatar-circle avatar-sm me-2">
+                            <span>{{ comment.author.username|first|upper }}</span>
+                        </div>
+                        <div class="comment-bubble flex-grow-1">
+                            <strong>@{{ comment.author.username }}</strong>
+                            <span class="text-muted small ms-2">{{ comment.created_at|timesince }} ago</span>
+                            <p class="mb-0 mt-1">{{ comment.content }}</p>
+                        </div>
+                    </div>
+                    {% endfor %}
+
+                    <form action="{% url 'add_comment' post.id %}" method="post" class="d-flex gap-2 mt-3">
+                        {% csrf_token %}
+                        <input type="hidden" name="next" value="feed">
+                        <input type="text" name="content" class="form-control" placeholder="Write a comment..." required>
+                        <button type="submit" class="btn btn-primary btn-sm px-3">Send</button>
+                    </form>
+                </div>
+                {% endif %}
+            </div>
+        </article>
+        {% empty %}
+        <div class="card shadow-sm border-0 rounded-4 text-center p-5">
+            <i class="bi bi-inbox display-4 text-muted mb-3"></i>
+            <h5>No posts yet</h5>
+            <p class="text-muted mb-0">
+                {% if user.is_authenticated %}
+                Follow people from the sidebar, or create your first post above.
+                {% else %}
+                Be the first to share something!
+                {% endif %}
+            </p>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="col-lg-4">
+        {% if user.is_authenticated %}
+        <div class="card shadow-sm border-0 rounded-4 mb-4 sidebar-card">
+            <div class="card-body p-4">
+                <h5 class="h6 text-uppercase text-muted mb-3">Your network</h5>
+                <div class="d-flex gap-4 mb-0">
+                    <div><strong>{{ following_count }}</strong> <span class="text-muted small">Following</span></div>
+                    <div><strong>{{ user.followers.count }}</strong> <span class="text-muted small">Followers</span></div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="card shadow-sm border-0 rounded-4 sidebar-card">
+            <div class="card-body p-4">
+                <h5 class="h6 text-uppercase text-muted mb-3">
+                    <i class="bi bi-person-plus me-1"></i>People to follow
+                </h5>
+
+                {% if user.is_authenticated and following_count == 0 %}
+                <p class="text-muted small mb-3">New here? Follow these members to start building your feed.</p>
+                {% endif %}
+
+                {% for person in suggested_users %}
+                <div class="d-flex align-items-center justify-content-between mb-3 pb-3 {% if not forloop.last %}border-bottom{% endif %}">
+                    <div class="d-flex align-items-center min-w-0">
+                        <a href="{% url 'profile' person.username %}" class="avatar-circle avatar-sm me-2 text-decoration-none">
+                            {% if person.profile.avatar %}
+                            <img src="{{ person.profile.avatar.url }}" alt="{{ person.username }}">
+                            {% else %}
+                            <span>{{ person.username|first|upper }}</span>
+                            {% endif %}
+                        </a>
+                        <div class="min-w-0">
+                            <a href="{% url 'profile' person.username %}" class="fw-semibold text-dark text-decoration-none d-block text-truncate">
+                                @{{ person.username }}
+                            </a>
+                            {% if person.profile.bio %}
+                            <small class="text-muted d-block text-truncate">{{ person.profile.bio|truncatechars:40 }}</small>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% if user.is_authenticated %}
+                    <form action="{% url 'follow_toggle' person.username %}" method="post">
+                        {% csrf_token %}
+                        <input type="hidden" name="next" value="feed">
+                        <button type="submit" class="btn btn-primary btn-sm">Follow</button>
+                    </form>
+                    {% endif %}
+                </div>
+                {% empty %}
+                <p class="text-muted small mb-0">You're following everyone! Check back later for new members.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,200 @@
+:root {
+    --primary: #6366f1;
+    --primary-dark: #4f46e5;
+    --gradient-start: #6366f1;
+    --gradient-end: #8b5cf6;
+    --surface: #f8fafc;
+    --card-shadow: 0 4px 24px rgba(15, 23, 42, 0.08);
+}
+
+body {
+    background: var(--surface);
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    min-height: 100vh;
+}
+
+.bg-gradient-nav {
+    background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end)) !important;
+}
+
+.hero-card {
+    background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
+    box-shadow: var(--card-shadow);
+}
+
+.card {
+    box-shadow: var(--card-shadow);
+}
+
+.avatar-circle {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+.avatar-circle img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.avatar-sm {
+    width: 32px;
+    height: 32px;
+    font-size: 0.75rem;
+}
+
+.avatar-xl {
+    width: 96px;
+    height: 96px;
+    font-size: 2rem;
+    border: 4px solid #fff;
+    margin-top: -48px;
+}
+
+.create-post-card textarea {
+    border: none;
+    resize: none;
+    background: #f1f5f9;
+    border-radius: 12px;
+    padding: 1rem;
+}
+
+.create-post-card textarea:focus {
+    box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.25);
+    background: #fff;
+}
+
+.create-post-card input[type="file"] {
+    display: none;
+}
+
+.post-content {
+    font-size: 1.05rem;
+    line-height: 1.6;
+}
+
+.post-image {
+    max-height: 400px;
+    object-fit: cover;
+    width: 100%;
+}
+
+.action-bar .btn-action {
+    border: none;
+    background: transparent;
+    color: #64748b;
+    font-weight: 500;
+    padding: 0.5rem;
+    transition: all 0.2s ease;
+}
+
+.action-bar .btn-action:hover {
+    background: #f1f5f9;
+    color: var(--primary);
+}
+
+.action-bar .btn-action.liked {
+    color: #ef4444;
+}
+
+.action-bar .btn-action.shared {
+    color: var(--primary);
+}
+
+.comment-bubble {
+    background: #f1f5f9;
+    border-radius: 12px;
+    padding: 0.75rem 1rem;
+}
+
+.profile-banner {
+    height: 120px;
+    background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
+}
+
+.profile-stats strong {
+    color: #0f172a;
+    font-size: 1.1rem;
+}
+
+.auth-card {
+    margin-top: 2rem;
+}
+
+.auth-card input,
+.register-form input {
+    border-radius: 10px;
+}
+
+form input[type="text"],
+form input[type="email"],
+form input[type="password"],
+form input[type="url"],
+form textarea,
+form select {
+    width: 100%;
+    padding: 0.625rem 0.875rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    font-size: 1rem;
+}
+
+form input:focus,
+form textarea:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
+    border: none;
+}
+
+.btn-primary:hover {
+    background: linear-gradient(135deg, var(--primary-dark), #7c3aed);
+}
+
+.post-card {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.post-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 32px rgba(15, 23, 42, 0.12);
+}
+
+.comments-section {
+    display: none;
+}
+
+.comments-section.show {
+    display: block;
+}
+
+.sidebar-card {
+    position: sticky;
+    top: 80px;
+}
+
+.min-w-0 {
+    min-width: 0;
+}
+
+@media (max-width: 576px) {
+    .avatar-xl {
+        width: 72px;
+        height: 72px;
+        font-size: 1.5rem;
+        margin-top: -36px;
+    }
+}
